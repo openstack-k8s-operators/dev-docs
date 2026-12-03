@@ -103,7 +103,12 @@ with the error: `requested size is smaller than source logical volume`.
 
 The target cluster (where you restore) must have the **same versions** of
 the OpenStack operators as the source cluster (where you backed up). CRD
-schema changes between operator versions can break restore.
+schema changes between operator versions can break restore. Defaulting
+that depends on the operator version matters too: for example, restoring a
+backup taken before `networkPolicy.mode` existed into a newer operator
+re-creates the `OpenStackControlPlane` without the field, and the webhook
+then defaults it to `IngressEgress` instead of `Disabled` (see the
+[NetworkPolicy guide](../networkpolicy_and_multinetworkpolicy_architecture_guide.md#rollout-upgrade--the-networkpolicymode-switch)).
 
 ### Velero Version
 
@@ -211,7 +216,9 @@ complete.
 ### Operator Version Must Match
 
 The target cluster must have the **same operator versions** as the source
-cluster. CRD schema changes between operator versions can break restore.
+cluster. CRD schema changes between operator versions can break restore, and
+version-dependent webhook defaulting (such as `networkPolicy.mode`, see above)
+can change the restored configuration.
 In particular, the OpenStackVersion webhook validates that `targetVersion`
 matches the currently installed operator version — restoring an
 OpenStackVersion CR from a different operator build will be rejected.
