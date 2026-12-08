@@ -460,6 +460,11 @@ EOF
 
 ### Step 1: Restore PVCs
 
+> **WaitForFirstConsumer storage:** if any backed-up PVC in the namespace being
+> restored uses a StorageClass with `volumeBindingMode: WaitForFirstConsumer`,
+> pin the PVCs to their original nodes before running this step. See
+> [Restoring Volumes on WaitForFirstConsumer Storage](restore-wffc-placement.md).
+
 ```bash
 cat <<EOF | oc apply -f -
 apiVersion: velero.io/v1
